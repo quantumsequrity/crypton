@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CryptoPlayground - Interactive cryptographic sandbox for encoding, hashing, encryption, and more">
+    <title>CryptoPlayground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components/tabs.css">
+    <link rel="stylesheet" href="css/components/input-output.css">
+    <link rel="stylesheet" href="css/components/controls.css">
+    <link rel="stylesheet" href="css/themes/dark.css" id="theme-dark">
+    <link rel="stylesheet" href="css/themes/light.css" id="theme-light" disabled>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <h1 class="app-title">CryptoPlayground</h1>
+            <p class="app-subtitle">Interactive Cryptographic Sandbox</p>
+        </div>
+        <div class="header-actions">
+            <button id="theme-toggle" class="icon-btn" title="Toggle theme" aria-label="Toggle dark/light theme">
+                <span class="icon-sun">&#9788;</span>
+                <span class="icon-moon">&#9789;</span>
+            </button>
+            <button id="info-btn" class="icon-btn" title="About" aria-label="About CryptoPlayground">?</button>
+        </div>
+    </header>
+
+    <nav class="tab-nav" role="tablist" aria-label="Cryptographic operations">
+        <button class="tab-btn active" data-tab="encode" role="tab" aria-selected="true" aria-controls="panel-encode">
+            Encode/Decode
+        </button>
+        <button class="tab-btn" data-tab="hash" role="tab" aria-selected="false" aria-controls="panel-hash">
+            Hash
+        </button>
+        <button class="tab-btn" data-tab="hmac" role="tab" aria-selected="false" aria-controls="panel-hmac">
+            HMAC
+        </button>
+        <button class="tab-btn" data-tab="symmetric" role="tab" aria-selected="false" aria-controls="panel-symmetric">
+            Symmetric
+        </button>
+        <button class="tab-btn" data-tab="asymmetric" role="tab" aria-selected="false" aria-controls="panel-asymmetric">
+            Asymmetric
+        </button>
+        <button class="tab-btn" data-tab="kdf" role="tab" aria-selected="false" aria-controls="panel-kdf">
+            Key Derivation
+        </button>
+        <button class="tab-btn" data-tab="checksum" role="tab" aria-selected="false" aria-controls="panel-checksum">
+            Checksum
+        </button>
+        <button class="tab-btn" data-tab="utils" role="tab" aria-selected="false" aria-controls="panel-utils">
+            Utilities
+        </button>
+    </nav>
+
+    <main class="main-content">
+        <!-- Encode/Decode Tab -->
+        <section id="panel-encode" class="tab-panel active" role="tabpanel" aria-labelledby="tab-encode">
+            <div class="panel-header">
+                <h2>Encode / Decode</h2>
+                <button class="info-btn" data-doc="encoding" title="Learn about encoding">?</button>
+            </div>
+            <div class="operation-controls">
+                <div class="control-group">
+                    <label for="encode-algorithm">Algorithm</label>
+                    <select id="encode-algorithm">
+                        <optgroup label="Base Encodings">
+                            <option value="base64">Base64 (Standard)</option>
+                            <option value="base64url">Base64 (URL-safe)</option>
+                            <option value="base32">Base32</option>
+                            <option value="base32hex">Base32 (Extended Hex)</option>
+                            <option value="base58">Base58 (Bitcoin)</option>
+                            <option value="base58ripple">Base58 (Ripple)</option>
+                            <option value="hex">Hexadecimal</option>
+                            <option value="hexupper">Hexadecimal (Uppercase)</option>
+                        </optgroup>
+                        <optgroup label="Text Encodings">
+                            <option value="url">URL Encoding</option>
+                            <option value="html">HTML Entities</option>
+                        </optgroup>
+                        <optgroup label="Binary">
+                            <option value="binary">Binary</option>
+                            <option value="octal">Octal</option>
+                        </optgroup>
+                        <optgroup label="Blockchain">
+                            <option value="bech32">Bech32</option>
+                            <option value="bech32m">Bech32m</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="encode-direction">Direction</label>
+                    <select id="encode-direction">
+                        <option value="encode">Encode</option>
+                        <option value="decode">Decode</option>
+                    </select>
+                </div>
+                <div class="control-group" id="bech32-hrp-group" style="display:none;">
+                    <label for="bech32-hrp">HRP (Human-Readable Part)</label>
+                    <input type="text" id="bech32-hrp" placeholder="bc, tb, etc." value="bc">
+                </div>
+            </div>
+            <div class="io-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <label for="encode-input">Input</label>
+                        <div class="format-select">
+                            <select id="encode-input-format">
+                                <option value="utf8">Text (UTF-8)</option>
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="encode-input" placeholder="Enter text to encode/decode..." rows="8"></textarea>
+                    <div class="input-actions">
+                        <button class="btn-secondary" onclick="clearInput('encode')">Clear</button>
+                        <button class="btn-secondary" onclick="loadFile('encode')">Load File</button>
+                        <input type="file" id="encode-file" style="display:none" onchange="handleFile('encode')">
+                    </div>
+                </div>
+                <div class="output-section">
+                    <div class="section-header">
+                        <label>Output</label>
+                        <div class="format-select">
+                            <select id="encode-output-format">
+                                <option value="utf8">Text (UTF-8)</option>
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="encode-output" readonly rows="8"></textarea>
+                    <div class="output-actions">
+                        <button class="btn-secondary" onclick="copyOutput('encode')">Copy</button>
+                        <button class="btn-secondary" onclick="downloadOutput('encode')">Download</button>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary execute-btn" onclick="executeEncode()">Execute</button>
+        </section>
+
+        <!-- Hash Tab -->
+        <section id="panel-hash" class="tab-panel" role="tabpanel" aria-labelledby="tab-hash">
+            <div class="panel-header">
+                <h2>Hash Functions</h2>
+                <button class="info-btn" data-doc="hashing" title="Learn about hash functions">?</button>
+            </div>
+            <div class="operation-controls">
+                <div class="control-group">
+                    <label for="hash-algorithm">Algorithm</label>
+                    <select id="hash-algorithm">
+                        <optgroup label="SHA-2 Family">
+                            <option value="sha256" selected>SHA-256</option>
+                            <option value="sha224">SHA-224</option>
+                            <option value="sha384">SHA-384</option>
+                            <option value="sha512">SHA-512</option>
+                        </optgroup>
+                        <optgroup label="SHA-3 Family">
+                            <option value="sha3_256">SHA3-256</option>
+                            <option value="sha3_224">SHA3-224</option>
+                            <option value="sha3_384">SHA3-384</option>
+                            <option value="sha3_512">SHA3-512</option>
+                            <option value="keccak256">Keccak-256</option>
+                        </optgroup>
+                        <optgroup label="BLAKE Family">
+                            <option value="blake2b512">BLAKE2b-512</option>
+                            <option value="blake2s256">BLAKE2s-256</option>
+                            <option value="blake3">BLAKE3</option>
+                        </optgroup>
+                        <optgroup label="Legacy (Insecure)">
+                            <option value="md5">MD5</option>
+                            <option value="sha1">SHA-1</option>
+                            <option value="ripemd160">RIPEMD-160</option>
+                        </optgroup>
+                    </select>
+                </div>
+            </div>
+            <div class="io-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <label for="hash-input">Input</label>
+                        <div class="format-select">
+                            <select id="hash-input-format">
+                                <option value="utf8">Text (UTF-8)</option>
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="hash-input" placeholder="Enter data to hash..." rows="8"></textarea>
+                    <div class="input-actions">
+                        <button class="btn-secondary" onclick="clearInput('hash')">Clear</button>
+                        <button class="btn-secondary" onclick="loadFile('hash')">Load File</button>
+                        <input type="file" id="hash-file" style="display:none" onchange="handleFile('hash')">
+                    </div>
+                </div>
+                <div class="output-section">
+                    <div class="section-header">
+                        <label>Hash Output</label>
+                        <div class="format-select">
+                            <select id="hash-output-format">
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="hash-output" readonly rows="8"></textarea>
+                    <div class="output-actions">
+                        <button class="btn-secondary" onclick="copyOutput('hash')">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary execute-btn" onclick="executeHash()">Compute Hash</button>
+        </section>
+
+        <!-- HMAC Tab -->
+        <section id="panel-hmac" class="tab-panel" role="tabpanel" aria-labelledby="tab-hmac">
+            <div class="panel-header">
+                <h2>HMAC</h2>
+                <button class="info-btn" data-doc="hmac" title="Learn about HMAC">?</button>
+            </div>
+            <div class="operation-controls">
+                <div class="control-group">
+                    <label for="hmac-algorithm">Algorithm</label>
+                    <select id="hmac-algorithm">
+                        <option value="sha256" selected>HMAC-SHA256</option>
+                        <option value="sha384">HMAC-SHA384</option>
+                        <option value="sha512">HMAC-SHA512</option>
+                        <option value="sha3-256">HMAC-SHA3-256</option>
+                        <option value="blake2b">HMAC-BLAKE2b</option>
+                        <option value="sha1">HMAC-SHA1 (Legacy)</option>
+                        <option value="md5">HMAC-MD5 (Legacy)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="hmac-key">Key</label>
+                    <input type="text" id="hmac-key" placeholder="Enter secret key">
+                    <select id="hmac-key-format" class="inline-select">
+                        <option value="utf8">Text</option>
+                        <option value="hex">Hex</option>
+                        <option value="base64">Base64</option>
+                    </select>
+                </div>
+            </div>
+            <div class="io-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <label for="hmac-input">Message</label>
+                        <div class="format-select">
+                            <select id="hmac-input-format">
+                                <option value="utf8">Text (UTF-8)</option>
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="hmac-input" placeholder="Enter message to authenticate..." rows="8"></textarea>
+                </div>
+                <div class="output-section">
+                    <div class="section-header">
+                        <label>HMAC Output</label>
+                        <div class="format-select">
+                            <select id="hmac-output-format">
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="hmac-output" readonly rows="8"></textarea>
+                    <div class="output-actions">
+                        <button class="btn-secondary" onclick="copyOutput('hmac')">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary execute-btn" onclick="executeHmac()">Compute HMAC</button>
+        </section>
+
+        <!-- Symmetric Encryption Tab -->
+        <section id="panel-symmetric" class="tab-panel" role="tabpanel" aria-labelledby="tab-symmetric">
+            <div class="panel-header">
+                <h2>Symmetric Encryption</h2>
+                <button class="info-btn" data-doc="symmetric" title="Learn about symmetric encryption">?</button>
+            </div>
+            <div class="operation-controls">
+                <div class="control-group">
+                    <label for="sym-algorithm">Algorithm</label>
+                    <select id="sym-algorithm">
+                        <optgroup label="AES-GCM (Recommended)">
+                            <option value="aes-256-gcm" selected>AES-256-GCM</option>
+                            <option value="aes-128-gcm">AES-128-GCM</option>
+                        </optgroup>
+                        <optgroup label="ChaCha20 (Recommended)">
+                            <option value="chacha20-poly1305">ChaCha20-Poly1305</option>
+                            <option value="xchacha20-poly1305">XChaCha20-Poly1305</option>
+                        </optgroup>
+                        <optgroup label="AES-CBC">
+                            <option value="aes-256-cbc">AES-256-CBC</option>
+                            <option value="aes-128-cbc">AES-128-CBC</option>
+                        </optgroup>
+                        <optgroup label="AES-CTR">
+                            <option value="aes-256-ctr">AES-256-CTR</option>
+                            <option value="aes-128-ctr">AES-128-CTR</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="sym-mode">Mode</label>
+                    <select id="sym-mode">
+                        <option value="encrypt">Encrypt</option>
+                        <option value="decrypt">Decrypt</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="sym-key">Key</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="sym-key" placeholder="Enter encryption key">
+                        <button class="btn-small" onclick="generateSymKey()">Generate</button>
+                    </div>
+                    <select id="sym-key-format" class="inline-select">
+                        <option value="hex" selected>Hex</option>
+                        <option value="base64">Base64</option>
+                        <option value="utf8">Text</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="sym-iv">IV / Nonce</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="sym-iv" placeholder="Enter IV/nonce">
+                        <button class="btn-small" onclick="generateSymIV()">Generate</button>
+                    </div>
+                    <select id="sym-iv-format" class="inline-select">
+                        <option value="hex" selected>Hex</option>
+                        <option value="base64">Base64</option>
+                    </select>
+                </div>
+            </div>
+            <div class="io-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <label for="sym-input">Input</label>
+                        <div class="format-select">
+                            <select id="sym-input-format">
+                                <option value="utf8">Text (UTF-8)</option>
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="sym-input" placeholder="Enter plaintext or ciphertext..." rows="8"></textarea>
+                </div>
+                <div class="output-section">
+                    <div class="section-header">
+                        <label>Output</label>
+                        <div class="format-select">
+                            <select id="sym-output-format">
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                                <option value="utf8">Text (UTF-8)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="sym-output" readonly rows="8"></textarea>
+                    <div class="output-actions">
+                        <button class="btn-secondary" onclick="copyOutput('sym')">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary execute-btn" onclick="executeSymmetric()">Execute</button>
+        </section>
+
+        <!-- Asymmetric Cryptography Tab -->
+        <section id="panel-asymmetric" class="tab-panel" role="tabpanel" aria-labelledby="tab-asymmetric">
+            <div class="panel-header">
+                <h2>Asymmetric Cryptography</h2>
+                <button class="info-btn" data-doc="asymmetric" title="Learn about asymmetric cryptography">?</button>
+            </div>
+            <div class="operation-controls">
+                <div class="control-group">
+                    <label for="asym-algorithm">Algorithm</label>
+                    <select id="asym-algorithm">
+                        <optgroup label="RSA">
+                            <option value="rsa-2048">RSA-2048</option>
+                            <option value="rsa-3072">RSA-3072</option>
+                            <option value="rsa-4096">RSA-4096</option>
+                        </optgroup>
+                        <optgroup label="Elliptic Curve">
+                            <option value="ecdsa-p256">ECDSA P-256</option>
+                            <option value="ecdsa-secp256k1">ECDSA secp256k1</option>
+                            <option value="ed25519" selected>Ed25519</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="asym-operation">Operation</label>
+                    <select id="asym-operation">
+                        <option value="generate">Generate Key Pair</option>
+                        <option value="sign">Sign</option>
+                        <option value="verify">Verify</option>
+                        <option value="encrypt">Encrypt (RSA only)</option>
+                        <option value="decrypt">Decrypt (RSA only)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="key-container">
+                <div class="key-section">
+                    <label for="asym-private-key">Private Key</label>
+                    <textarea id="asym-private-key" rows="6" placeholder="Private key (PEM format)"></textarea>
+                </div>
+                <div class="key-section">
+                    <label for="asym-public-key">Public Key</label>
+                    <textarea id="asym-public-key" rows="6" placeholder="Public key (PEM format)"></textarea>
+                </div>
+            </div>
+            <div class="io-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <label for="asym-input">Data / Signature</label>
+                        <div class="format-select">
+                            <select id="asym-input-format">
+                                <option value="utf8">Text (UTF-8)</option>
+                                <option value="hex">Hex</option>
+                                <option value="base64">Base64</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="asym-input" placeholder="Enter data to sign/verify/encrypt..." rows="6"></textarea>
+                </div>
+                <div class="output-section">
+                    <div class="section-header">
+                        <label>Output</label>
+                    </div>
+                    <textarea id="asym-output" readonly rows="6"></textarea>
+                    <div class="output-actions">
+                        <button class="btn-secondary" onclick="copyOutput('asym')">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary execute-btn" onclick="executeAsymmetric()">Execute</button>
+        </section>
+
+        <!-- Key Derivation Tab -->
+        <section id="panel-kdf" class="tab-panel" role="tabpanel" aria-labelledby="tab-kdf">
+            <div class="panel-header">
+                <h2>Key Derivation</h2>
+                <button class="info-btn" data-doc="kdf" title="Learn about key derivation functions">?</button>
+            </div>
+            <div class="operation-controls">
+                <div class="control-group">
+                    <label for="kdf-algorithm">Algorithm</label>
+                    <select id="kdf-algorithm">
+                        <option value="argon2id" selected>Argon2id (Recommended)</option>
+                        <option value="scrypt">scrypt</option>
+                        <option value="pbkdf2-sha256">PBKDF2-SHA256</option>
+                        <option value="pbkdf2-sha512">PBKDF2-SHA512</option>
+                        <option value="hkdf-sha256">HKDF-SHA256</option>
+                        <option value="hkdf-sha512">HKDF-SHA512</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="kdf-password">Password / Input Key Material</label>
+                    <input type="text" id="kdf-password" placeholder="Enter password">
+                </div>
+                <div class="control-group">
+                    <label for="kdf-salt">Salt</label>
+                    <div class="input-with-btn">
+                        <input type="text" id="kdf-salt" placeholder="Enter salt (hex)">
+                        <button class="btn-small" onclick="generateKdfSalt()">Generate</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="kdf-output-length">Output Length (bytes)</label>
+                    <input type="number" id="kdf-output-length" value="32" min="1" max="256">
+                </div>
+                <!-- Algorithm-specific parameters -->
+                <div id="kdf-params-argon2" class="kdf-params">
+                    <div class="control-group">
+                        <label for="argon2-memory">Memory (KiB)</label>
+                        <input type="number" id="argon2-memory" value="65536">
+                    </div>
+                    <div class="control-group">
+                        <label for="argon2-iterations">Iterations</label>
+                        <input type="number" id="argon2-iterations" value="3">
+                    </div>
+                    <div class="control-group">
+                        <label for="argon2-parallelism">Parallelism</label>
+                        <input type="number" id="argon2-parallelism" value="4">
+                    </div>
+                </div>
+                <div id="kdf-params-scrypt" class="kdf-params" style="display:none;">
+                    <div class="control-group">
+                        <label for="scrypt-n">N (CPU/Memory cost)</label>
+                        <input type="number" id="scrypt-n" value="16384">
+                    </div>
+                    <div class="control-group">
+                        <label for="scrypt-r">r (Block size)</label>
+                        <input type="number" id="scrypt-r" value="8">
+                    </div>
+                    <div class="control-group">
+                        <label for="scrypt-p">p (Parallelism)</label>
+                        <input type="number" id="scrypt-p" value="1">
+                    </div>
+                </div>
+                <div id="kdf-params-pbkdf2" class="kdf-params" style="display:none;">
+                    <div class="control-group">
+                        <label for="pbkdf2-iterations">Iterations</label>
+                        <input type="number" id="pbkdf2-iterations" value="100000">
+                    </div>
+                </div>
+                <div id="kdf-params-hkdf" class="kdf-params" style="display:none;">
+                    <div class="control-group">
+                        <label for="hkdf-info">Info (context)</label>
+                        <input type="text" id="hkdf-info" placeholder="Optional info string">
+                    </div>
+                </div>
+            </div>
+            <div class="output-section standalone">
+                <div class="section-header">
+                    <label>Derived Key</label>
+                    <div class="format-select">
+                        <select id="kdf-output-format">
+                            <option value="hex">Hex</option>
+                            <option value="base64">Base64</option>
+                        </select>
+                    </div>
+                </div>
+                <textarea id="kdf-output" readonly rows="4"></textarea>
+                <div class="output-actions">
+                    <button class="btn-secondary" onclick="copyOutput('kdf')">Copy</button>
+                </div>
+            </div>
+            <button class="btn-primary execute-btn" onclick="executeKdf()">Derive Key</button>
+        </section>
+
+        <!-- Checksum Tab -->
+        <section id="panel-checksum" class="tab-panel" role="tabpanel" aria-labelledby="tab-checksum">
+            <div class="panel-header">
+                <h2>Checksum</h2>
+                <button class="info-btn" data-doc="checksum" title="Learn about checksums">?</button>
+            </div>
+            <div class="operation-controls">
+                <div class="control-group">
+                    <label for="checksum-algorithm">Algorithm</label>
+                    <select id="checksum-algorithm">
+                        <option value="crc32">CRC32</option>
+                        <option value="adler32">Adler-32</option>
+                        <option value="luhn">Luhn (Credit Card)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="io-container">
+                <div class="input-section">
+                    <div class="section-header">
+                        <label for="checksum-input">Input</label>
+                        <div class="format-select">
+                            <select id="checksum-input-format">
+                                <option value="utf8">Text (UTF-8)</option>
+                                <option value="hex">Hex</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea id="checksum-input" placeholder="Enter data..." rows="6"></textarea>
+                </div>
+                <div class="output-section">
+                    <div class="section-header">
+                        <label>Checksum</label>
+                    </div>
+                    <textarea id="checksum-output" readonly rows="2"></textarea>
+                    <div class="output-actions">
+                        <button class="btn-secondary" onclick="copyOutput('checksum')">Copy</button>
+                    </div>
+                </div>
+            </div>
+            <button class="btn-primary execute-btn" onclick="executeChecksum()">Compute Checksum</button>
+        </section>
+
+        <!-- Utilities Tab -->
+        <section id="panel-utils" class="tab-panel" role="tabpanel" aria-labelledby="tab-utils">
+            <div class="panel-header">
+                <h2>Utilities</h2>
+            </div>
+            <div class="utils-grid">
+                <!-- Random Generator -->
+                <div class="util-card">
+                    <h3>Random Bytes</h3>
+                    <div class="control-group">
+                        <label for="random-length">Length (bytes)</label>
+                        <input type="number" id="random-length" value="32" min="1" max="1024">
+                    </div>
+                    <div class="control-group">
+                        <label for="random-format">Format</label>
+                        <select id="random-format">
+                            <option value="hex">Hex</option>
+                            <option value="base64">Base64</option>
+                            <option value="base64url">Base64 URL-safe</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="generateRandom()">Generate</button>
+                    <textarea id="random-output" readonly rows="2" class="util-output"></textarea>
+                </div>
+
+                <!-- UUID Generator -->
+                <div class="util-card">
+                    <h3>UUID v4</h3>
+                    <div class="control-group">
+                        <label for="uuid-count">Count</label>
+                        <input type="number" id="uuid-count" value="1" min="1" max="100">
+                    </div>
+                    <button class="btn-primary" onclick="generateUuid()">Generate</button>
+                    <textarea id="uuid-output" readonly rows="3" class="util-output"></textarea>
+                </div>
+
+                <!-- Password Generator -->
+                <div class="util-card">
+                    <h3>Password Generator</h3>
+                    <div class="control-group">
+                        <label for="password-length">Length</label>
+                        <input type="number" id="password-length" value="16" min="4" max="128">
+                    </div>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="password-upper" checked> Uppercase</label>
+                        <label><input type="checkbox" id="password-lower" checked> Lowercase</label>
+                        <label><input type="checkbox" id="password-digits" checked> Digits</label>
+                        <label><input type="checkbox" id="password-symbols" checked> Symbols</label>
+                    </div>
+                    <button class="btn-primary" onclick="generatePassword()">Generate</button>
+                    <textarea id="password-output" readonly rows="2" class="util-output"></textarea>
+                </div>
+
+                <!-- TOTP Generator -->
+                <div class="util-card">
+                    <h3>TOTP / HOTP</h3>
+                    <div class="control-group">
+                        <label for="totp-secret">Secret (Base32)</label>
+                        <div class="input-with-btn">
+                            <input type="text" id="totp-secret" placeholder="JBSWY3DPEHPK3PXP">
+                            <button class="btn-small" onclick="generateTotpSecret()">Generate</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label for="totp-digits">Digits</label>
+                        <select id="totp-digits">
+                            <option value="6" selected>6</option>
+                            <option value="8">8</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="generateTotp()">Generate TOTP</button>
+                    <div class="totp-display">
+                        <span id="totp-code">------</span>
+                        <span id="totp-timer"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Documentation Modal -->
+    <div id="doc-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="doc-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="doc-title">Documentation</h2>
+                <button class="modal-close" onclick="closeDocModal()" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" id="doc-content">
+                <!-- Documentation content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Status/Error Messages -->
+    <div id="status-bar" class="status-bar" role="status" aria-live="polite"></div>
+
+    <footer class="app-footer">
+        <p>CryptoPlayground - Open Source Cryptographic Toolkit</p>
+        <p>WASM Version: <span id="wasm-version">loading...</span></p>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

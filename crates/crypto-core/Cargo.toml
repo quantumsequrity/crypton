@@ -1,0 +1,65 @@
+[package]
+name = "crypto-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Pure Rust cryptographic library for CryptoPlayground"
+
+[dependencies]
+# Hashing
+sha2.workspace = true
+sha3.workspace = true
+blake2.workspace = true
+blake3.workspace = true
+md-5.workspace = true
+sha1.workspace = true
+ripemd.workspace = true
+
+# MAC
+hmac.workspace = true
+
+# Symmetric encryption
+aes.workspace = true
+aes-gcm.workspace = true
+chacha20poly1305.workspace = true
+ctr.workspace = true
+cbc.workspace = true
+
+# Asymmetric cryptography
+rsa.workspace = true
+ed25519-dalek.workspace = true
+k256.workspace = true
+p256.workspace = true
+
+# Key derivation
+argon2.workspace = true
+scrypt.workspace = true
+pbkdf2.workspace = true
+hkdf.workspace = true
+
+# Encoding
+base64.workspace = true
+bs58.workspace = true
+bech32.workspace = true
+hex.workspace = true
+data-encoding.workspace = true
+
+# Checksums
+crc32fast.workspace = true
+
+# Utilities
+getrandom.workspace = true
+rand.workspace = true
+uuid.workspace = true
+totp-lite.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+
+# Error handling
+thiserror.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]

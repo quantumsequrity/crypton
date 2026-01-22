@@ -1,0 +1,28 @@
+[package]
+name = "crypto-wasm"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "WebAssembly bindings for CryptoPlayground"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+crypto-core = { path = "../crypto-core" }
+wasm-bindgen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde-wasm-bindgen.workspace = true
+js-sys.workspace = true
+base64.workspace = true
+hex.workspace = true
+
+[features]
+default = ["console_error_panic_hook"]
+console_error_panic_hook = ["dep:console_error_panic_hook"]
+
+[dependencies.console_error_panic_hook]
+version = "0.1"
+optional = true

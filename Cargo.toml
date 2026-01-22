@@ -1,0 +1,76 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/crypto-core",
+    "crates/crypto-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["CryptoPlayground"]
+license = "MIT"
+
+[workspace.dependencies]
+# Hashing
+sha2 = "0.10"
+sha3 = "0.10"
+blake2 = "0.10"
+blake3 = "1.5"
+md-5 = "0.10"
+sha1 = "0.10"
+ripemd = "0.1"
+
+# MAC
+hmac = "0.12"
+
+# Symmetric encryption
+aes = "0.8"
+aes-gcm = "0.10"
+chacha20poly1305 = "0.10"
+ctr = "0.9"
+cbc = "0.1"
+
+# Asymmetric cryptography
+rsa = "0.9"
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+k256 = { version = "0.13", features = ["ecdsa", "schnorr"] }
+p256 = { version = "0.13", features = ["ecdsa"] }
+
+# Key derivation
+argon2 = "0.5"
+scrypt = "0.11"
+pbkdf2 = "0.12"
+hkdf = "0.12"
+
+# Encoding
+base64 = "0.22"
+bs58 = "0.5"
+bech32 = "0.11"
+hex = "0.4"
+data-encoding = "2.5"
+
+# Checksums
+crc32fast = "1.4"
+
+# Utilities
+getrandom = { version = "0.2", features = ["js"] }
+rand = "0.8"
+uuid = { version = "1.7", features = ["v4", "js"] }
+totp-lite = "2.0"
+
+# WASM
+wasm-bindgen = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde-wasm-bindgen = "0.6"
+js-sys = "0.3"
+
+# Error handling
+thiserror = "1.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

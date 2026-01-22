@@ -1,0 +1,23 @@
+# Build artifacts
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# WASM build output (regenerated)
+/web/wasm/*.wasm
+/web/wasm/*.js
+/web/wasm/*.d.ts
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dist
+/dist/

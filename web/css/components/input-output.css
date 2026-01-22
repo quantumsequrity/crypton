@@ -1,0 +1,48 @@
+/* Input/Output Sections */
+
+.input-section textarea,
+.output-section textarea {
+    flex: 1;
+    min-height: 160px;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+}
+
+.output-section textarea {
+    background: var(--color-bg-tertiary);
+    cursor: default;
+}
+
+textarea[readonly] {
+    cursor: default;
+}
+
+textarea[readonly]:focus {
+    border-color: var(--color-input-border);
+    background: var(--color-bg-tertiary);
+}
+
+/* Key display */
+.key-section textarea {
+    min-height: 100px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+
+/* States */
+textarea.error {
+    border-color: var(--color-error);
+}
+
+textarea.success {
+    border-color: var(--color-success);
+}
+
+/* Placeholder */
+textarea::placeholder {
+    color: var(--color-text-muted);
+}
